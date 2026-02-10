@@ -34,11 +34,20 @@
  - or EOF (end of file)
 */
 static void clearInputBuffer(void) {
-    int c;
+    int c;   // Variable used to store one character at a time
 
     // Read characters one by one and throw them away
     // Stop when newline or EOF is reached
     for (c = getchar(); c != '\n' && c != EOF; c = getchar());
+    /*
+       getchar() reads a single character from keyboard input.
+
+       This loop keeps reading and discarding characters until:
+       - the Enter key ('\n') is found
+       - OR the end of file (EOF) is reached
+
+       This prevents input problems when switching between scanf and fgets.
+    */
 }
 
 
@@ -57,6 +66,8 @@ void writeRecord(const char *filename) {
     int a;                      // Loop counter
 
     // Open file in binary write mode ("wb")
+    // "w" = write (creates or overwrites file)
+    // "b" = binary mode
     openFile = fopen(filename, "wb");
 
     // Check if file opened correctly
@@ -68,13 +79,14 @@ void writeRecord(const char *filename) {
     // Loop RECORD_COUNT times (3 records)
     for (a = 0; a < RECORD_COUNT; a++) {
 
-        // Display record number
+        // Display record number (a starts at 0, so add 1 for user display)
         printf("\nRecord %d\n", a + 1);
 
         // Ask user for SIN
         printf("Enter SIN: ");
 
         // Read integer SIN from keyboard
+        // &SIN means "store the input into SIN"
         scanf("%d", &SIN);
 
         // Remove leftover newline from scanf
@@ -84,20 +96,37 @@ void writeRecord(const char *filename) {
         printf("Enter name: ");
 
         // fgets reads the entire line including spaces
+        // stdin = standard keyboard input
         fgets(name, MAX_NAME_SIZE, stdin);
 
         // Remove newline character added by fgets
+        // strcspn finds where '\n' appears and replaces it with '\0'
         name[strcspn(name, "\n")] = '\0';
 
-        // Write SIN to file (binary)
+        /*
+           fwrite writes raw binary data to the file.
+
+           &SIN          → address of SIN
+           sizeof(int)  → size of one integer
+           1            → write one integer
+           openFile     → file destination
+        */
         if (fwrite(&SIN, sizeof(int), 1, openFile) != 1) {
             printf("Error writing SIN");
             fclose(openFile);
             return;
         }
 
-        // Write name to file as fixed-size block
-        // Even if name is shorter, MAX_NAME_SIZE bytes are written
+        /*
+           Write name to file as fixed-size block.
+
+           sizeof(char) * MAX_NAME_SIZE means:
+           always write 20 bytes for the name,
+           even if the actual name is shorter.
+
+           This keeps every record the same size,
+           which makes reading easier later.
+        */
         if (fwrite(name, sizeof(char), MAX_NAME_SIZE, openFile) != MAX_NAME_SIZE) {
             printf("Error writing name");
             fclose(openFile);
@@ -106,6 +135,7 @@ void writeRecord(const char *filename) {
     }
 
     // Close file after writing all records
+    // Always close files to avoid data loss
     fclose(openFile);
 }
 
@@ -135,10 +165,13 @@ void readRecords(const char *filename)
 
     printf("\n--- Records in File ---\n");
 
-    // Keep reading SIN values until fread fails (EOF)
+    /*
+       fread returns how many items were successfully read.
+       When it can no longer read (EOF), it returns something other than 1.
+    */
     while (fread(&SIN, sizeof(int), 1, openFile) == 1) {
 
-        // Read corresponding name
+        // Read corresponding name (20 bytes)
         if (fread(name, sizeof(char), MAX_NAME_SIZE, openFile) != MAX_NAME_SIZE)
             break;
 
@@ -163,7 +196,7 @@ void findRecordBySIN(const char *filename, int targetSIN)
     FILE *openFile;              // File pointer
     int SIN;                    // Holds SIN read from file
     char name[MAX_NAME_SIZE];   // Holds name read from file
-    int found = 0;              // Flag to track if record is found
+    int found = 0;              // Flag to track if record is found (0 = false, 1 = true)
 
     // Open file in binary read mode
     openFile = fopen(filename, "rb");
@@ -173,7 +206,13 @@ void findRecordBySIN(const char *filename, int targetSIN)
         return;
     }
 
-    // Loop through file record by record
+    /*
+       Loop through file record by record.
+
+       Each loop reads:
+       1 integer (SIN)
+       1 fixed-size name
+    */
     while (fread(&SIN, sizeof(int), 1, openFile) == 1) {
 
         // Read name associated with this SIN
@@ -186,7 +225,7 @@ void findRecordBySIN(const char *filename, int targetSIN)
             printf("Found record: SIN = %d, Name = %s\n", SIN, name);
 
             found = 1;   // Mark as found
-            break;       // Exit loop
+            break;       // Exit loop immediately
         }
     }
 
