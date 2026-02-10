@@ -1,0 +1,3 @@
+/Users/regina/Library/CloudStorage/OneDrive-SaskatchewanPolytechnic/ex6/cmake-build-debug/CMakeFiles/ex6.dir
+/Users/regina/Library/CloudStorage/OneDrive-SaskatchewanPolytechnic/ex6/cmake-build-debug/CMakeFiles/edit_cache.dir
+/Users/regina/Library/CloudStorage/OneDrive-SaskatchewanPolytechnic/ex6/cmake-build-debug/CMakeFiles/rebuild_cache.dir
